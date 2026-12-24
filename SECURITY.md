@@ -24,3 +24,11 @@ For the latest information, see [Standard library security support](https://kotl
 ## Reporting a vulnerability
 
 You can find instructions for reporting a vulnerability on the [Security page](https://kotlinlang.org/docs/security.html).
+
+## Repository privacy
+
+This repository is public. Source files, commit history, and workflow logs may be
+visible to anyone. Do not commit credentials, personal data, or private project
+artifacts here. Use a private repository for confidential work and GitHub Actions
+secrets for workflow credentials. If a secret is exposed, revoke or rotate it
+immediately; removing it from the latest commit does not remove it from history.
