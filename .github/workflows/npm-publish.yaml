@@ -14,31 +14,53 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.client_payload.branch }}
+          ref: master
       - name: Download and Unpack ZIP
         shell: bash
+        env:
+          ZIP_URL: ${{ github.event.client_payload.zip_url }}
         run: |
-          # 1. Read URL from payload
-          ZIP_URL="${{ github.event.client_payload.zip_url }}"
-          
           if [ -z "$ZIP_URL" ]; then
             echo "Error: zip_url parameter is missing from client_payload"
             exit 1
           fi
-          # 2. Define directory paths
+          case "$ZIP_URL" in
+            https://*) ;;
+            *)
+              echo "Error: zip_url must use HTTPS"
+              exit 1
+              ;;
+          esac
+
           DEST_DIR="${GITHUB_WORKSPACE}/dist"
           mkdir -p "$DEST_DIR"
-          echo "Downloading from: $ZIP_URL"
+          echo "Downloading release archive"
           echo "Extracting to: $DEST_DIR"
-          # 3. Download using curl (-L follows redirects)
-          curl -L -o archive.zip "$ZIP_URL"
-          # 4. Extract directly into /dist/
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -o archive.zip "$ZIP_URL"
           unzip -q archive.zip -d "$DEST_DIR"
       - name: Publish to npm
-        run: >
-          ./gradlew -p js/npm
-          --no-build-cache
-          -Pkotlin.deploy.tag=${{ github.event.client_payload.deploy_tag }}
-          -Pkotlin.deploy.version=${{ github.event.client_payload.deploy_version }}
-          publishAll
+        env:
+          DEPLOY_TAG: ${{ github.event.client_payload.deploy_tag }}
+          DEPLOY_VERSION: ${{ github.event.client_payload.deploy_version }}
+        run: |
+          if [ -z "$DEPLOY_TAG" ] || [ -z "$DEPLOY_VERSION" ]; then
+            echo "Error: deploy_tag and deploy_version are required"
+            exit 1
+          fi
+
+          if [[ ! "$DEPLOY_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "Error: deploy_tag contains invalid characters"
+            exit 1
+          fi
+
+          if [[ ! "$DEPLOY_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+            echo "Error: deploy_version must be a valid semantic version"
+            exit 1
+          fi
+
+          ./gradlew -p js/npm \
+            --no-build-cache \
+            "-Pkotlin.deploy.tag=$DEPLOY_TAG" \
+            "-Pkotlin.deploy.version=$DEPLOY_VERSION" \
+            publishAll
 
