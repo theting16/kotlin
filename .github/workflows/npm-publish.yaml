@@ -2,12 +2,13 @@ name: Publish to npm
 on:
   repository_dispatch:
     types: [npm_publish]
-permissions:
-  id-token: write  # Required for OIDC
-  contents: read
+permissions: {}
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write  # Required for OIDC
     container:
       image: registry.jetbrains.team/p/kt/containers-public/kotlin-build-env:v48
     steps:
