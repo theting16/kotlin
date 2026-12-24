@@ -11,6 +11,28 @@ updates:
           - minor
           - patch
 
+  - package-ecosystem: npm
+    directory: /libraries/tools/kotlin-gradle-plugin/kotlin-npm-tooling
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      kotlin-npm-non-major:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /wasm/wasm.debug.browsers
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      wasm-npm-non-major:
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
